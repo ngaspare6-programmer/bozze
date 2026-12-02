@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Due Madonne · pizzeria e cucina di mare a Sassuolo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Tre colori, come nel riferimento: oliva scuro per i testi, crema per lo sfondo, arancio solo per le azioni */
+  :root{
+    --oliva:#262E16; --oliva2:#3A4423; --crema:#F1EEE4; --carta:#FAF8F2; --arancio:#E4471B; --arancio-chiaro:#F6B26B;
+    --tenue:#5E6352; --linea:#DED9CB;
+    --titoli:"Exo 2",system-ui,sans-serif; --testo:"Inter",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--crema);color:var(--oliva);font:16px/1.6 var(--testo)}
+  a{color:inherit;text-decoration:none}
+  svg{display:block}
+  .contenuto{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+  .demo{position:fixed;left:12px;bottom:12px;z-index:60;background:#000b;color:#fff;font-size:11px;padding:5px 9px;border-radius:6px}
+  .demo .corto{display:none}
+  @media (max-width:560px){.demo .corto{display:inline}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:13px 22px;font:700 14px var(--titoli);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;border:0}
+  .btn.pieno{background:var(--arancio);color:#fff}
+  .btn.pieno:hover{background:#c93c15}
+  .btn.chiaro{background:var(--arancio-chiaro);color:var(--oliva);border:1.5px solid var(--oliva)}
+  .btn.chiaro:hover{background:#f2a253}
+  .etichetta{font:italic 600 15px var(--titoli);color:var(--arancio)}
+
+  /* ---------- Testata ---------- */
+  header{position:relative;z-index:5}
+  .barra{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:22px;padding-bottom:22px}
+  .logo{display:flex;align-items:center;gap:10px;font:800 24px/1 var(--titoli);letter-spacing:.01em}
+  nav{display:flex;gap:28px;font:600 15px var(--titoli)}
+  nav a:hover{color:var(--arancio)}
+  .logo{white-space:nowrap}
+  @media (max-width:900px){nav{display:none}.barra .btn{padding:10px 14px;font-size:12px}}
+  /* Sul telefono la testata resta leggera: Prenota e Chiama sono già nella prima schermata e in basso */
+  @media (max-width:560px){.barra .btn{display:none}.logo{font-size:21px}.demo .lungo{display:none}}
+
+  /* ---------- Prima schermata ---------- */
+  .hero{position:relative;overflow:hidden;min-height:min(calc(100svh - 86px),780px);
+        background-image:radial-gradient(#26301612 1.2px,transparent 1.3px);background-size:22px 22px}
+  .hero .contenuto{position:relative;display:grid;grid-template-columns:1.05fr 1fr;align-items:start;min-height:inherit}
+  .hero .testo{padding-top:clamp(40px,8vh,96px);position:relative;z-index:3}
+  .hero h1{font:800 clamp(42px,5.6vw,72px)/1.04 var(--titoli);letter-spacing:-.01em;margin:10px 0 18px;max-width:11ch}
+  .hero p{color:var(--tenue);max-width:44ch;font-size:17px}
+  .hero .azioni{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:28px}
+  .hero .tel{font:700 16px var(--titoli);display:flex;align-items:center;gap:8px}
+  .hero .tel:hover{color:var(--arancio)}
+  .stato{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:14px;font-weight:600;background:#fff;border:1px solid var(--linea);border-radius:99px;padding:6px 12px}
+  .stato i{width:9px;height:9px;border-radius:50%;background:#2fa84f}
+  .stato.chiuso i{background:#c0392b}
+  .stato em{font-style:normal;font-weight:400;color:var(--tenue)}
+
+  /* Il voto, in alto a destra come nel riferimento */
+  .voto{position:absolute;right:clamp(16px,4vw,48px);top:clamp(30px,6vh,70px);z-index:3;text-align:left}
+  .voto b{display:flex;align-items:flex-start;gap:4px;font:800 clamp(54px,6vw,80px)/.9 var(--titoli)}
+  .voto b span{color:var(--arancio);font-size:.42em;line-height:1}
+  .voto small{display:block;font:italic 600 15px var(--titoli);color:var(--tenue);margin-top:6px}
+
+  /* La pizza (foto), che esce dal bordo in basso */
+  .pizza{position:absolute;z-index:1;width:min(820px,64vw);right:2%;bottom:calc(min(820px,64vw) * -0.30);filter:drop-shadow(0 30px 40px #26301633)}
+  .pizza .tondo{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;animation:gira 120s linear infinite}
+  /* nella foto la pizza ha il centro a (620,612) e un raggio di ~525 px (dentro il cornicione, così teglia e tavolo non si vedono) su 1200x1200: si ingrandisce e si sposta perché il cerchio la contenga */
+  .pizza .tondo img{position:absolute;width:114.3%;height:auto;max-width:none;left:-9%;top:-8.3%}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.pizza .tondo{animation:none}}
+
+  /* Il piatto in evidenza */
+  .piatto-top{position:absolute;z-index:4;right:clamp(16px,4vw,48px);bottom:clamp(40px,10vh,110px);width:300px;background:var(--oliva);color:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 18px 40px #0003}
+  .piatto-top small{font:italic 600 13px var(--titoli);color:var(--arancio-chiaro)}
+  .piatto-top h3{font:700 21px var(--titoli);margin:4px 0 6px}
+  .piatto-top p{font-size:14px;color:#ffffffb0}
+  .piatto-top .piede{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+  .piatto-top .prezzo{font:700 20px var(--titoli)}
+  .piatto-top a{font:700 13px var(--titoli);letter-spacing:.06em;text-transform:uppercase;color:var(--arancio-chiaro);text-decoration:underline;text-underline-offset:5px}
+
+  @media (max-width:900px){
+    .hero{min-height:auto}
+    .hero .contenuto{grid-template-columns:1fr;padding-bottom:0}
+    .hero .testo{padding-top:24px}
+    .voto{position:relative;right:auto;top:auto;margin-top:28px;padding:0 clamp(16px,4vw,48px);display:flex;align-items:flex-end;gap:12px}
+    .voto small{margin:0 0 6px}
+    .pizza{position:relative;right:auto;bottom:auto;width:118%;margin:24px -9% -46% -9%}
+    .piatto-top{position:relative;right:auto;bottom:auto;width:auto;margin:0 clamp(16px,4vw,48px) 28px}
+  }
+
+  /* ---------- Tre cose da sapere ---------- */
+  .fascia{background:var(--oliva);color:#fff;position:relative;z-index:2}
+  .fascia .contenuto{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-top:26px;padding-bottom:26px}
+  .fascia .contenuto>div{display:flex;gap:12px;align-items:center}
+  .fascia b{display:block;font:700 18px var(--titoli)}
+  .fascia span{font-size:14px;color:#ffffffaa}
+  .fascia i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--arancio);display:grid;place-items:center;font-style:normal;font-weight:700}
+  @media (max-width:760px){.fascia .contenuto{grid-template-columns:1fr}}
+
+  /* ---------- Menu (dalla direzione A) ---------- */
+  .menu{background:var(--carta);padding:clamp(64px,9vw,104px) 0}
+  .menu h2,.orari h2{font:800 clamp(32px,4vw,46px)/1.1 var(--titoli);margin:6px 0 8px}
+  .menu .sotto{color:var(--tenue)}
+  .schede{position:sticky;top:0;z-index:5;background:var(--carta);display:flex;gap:8px;padding:14px 0;margin:24px 0 8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--linea)}
+  .schede button{flex:none;border:1.5px solid var(--oliva);background:none;border-radius:99px;padding:8px 16px;font:700 14px var(--titoli);color:var(--oliva);cursor:pointer}
+  .schede button.on{background:var(--oliva);color:#fff}
+  .lista{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+  @media (max-width:760px){.lista{grid-template-columns:1fr}}
+  .voce{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--linea)}
+  .voce b{font:700 18px var(--titoli)}
+  .voce small{display:block;color:var(--tenue);font-size:14px}
+  .voce .amato{display:inline-block;margin-left:6px;font:italic 600 12px var(--titoli);color:var(--arancio)}
+  .voce .p{font:700 18px var(--titoli);white-space:nowrap}
+  .nota-menu{margin-top:18px;font-size:13px;color:var(--tenue)}
+
+  /* ---------- Orari e dove siamo ---------- */
+  .orari{padding:clamp(64px,9vw,104px) 0}
+  .orari .griglia{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,64px);align-items:start}
+  @media (max-width:760px){.orari .griglia{grid-template-columns:1fr}}
+  .tabella{background:#fff;border-radius:16px;padding:8px 20px;border:1px solid var(--linea)}
+  .tabella div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--linea);font-size:15px}
+  .tabella div:last-child{border:0}
+  .tabella .oggi{font-weight:700;color:var(--arancio)}
+  .tabella .chiuso{color:var(--tenue)}
+  .dove p{color:var(--tenue);margin-top:6px}
+  .dove .righe{margin-top:18px;display:grid;gap:10px}
+  .dove .righe div{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:12px 14px;font-size:15px}
+  .dove .righe i{font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--crema);display:grid;place-items:center}
+
+  footer{background:var(--oliva);color:#ffffffb0;padding:48px 0 72px;font-size:14px}
+  footer .griglia{display:flex;flex-wrap:wrap;gap:24px 64px;align-items:center}
+  footer .logo{color:#fff}
+
+  /* Bottone Chiama fisso sul telefono */
+  .chiama-fisso{display:none}
+  @media (max-width:760px){
+    .chiama-fisso{display:flex;position:fixed;right:14px;bottom:14px;z-index:50;box-shadow:0 10px 24px #0004;border-radius:99px;padding:14px 20px}
+  }
+
+  /* ---------- Finestra prenotazione (finta) ---------- */
+  dialog{margin:auto;border:0;border-radius:18px;padding:0;width:min(480px,calc(100% - 24px));max-height:calc(100svh - 24px);color:var(--oliva);box-shadow:0 30px 80px #0005}
+  dialog::backdrop{background:#262E16aa}
+  .finestra{padding:24px}
+  .finestra .testa{display:flex;justify-content:space-between;align-items:start;margin-bottom:14px}
+  .finestra h3{font:800 26px/1.15 var(--titoli)}
+  .finestra .riassunto{font-size:14px;color:var(--tenue)}
+  .chiudi{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:var(--tenue)}
+  .modulo{display:grid;gap:12px}
+  .modulo .riga{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modulo label{display:flex;flex-direction:column;font-size:13px;font-weight:600;color:var(--tenue)}
+  .modulo input,.modulo select,.modulo textarea{margin-top:4px;border:1px solid var(--linea);border-radius:10px;padding:11px 12px;font:15px var(--testo);color:var(--oliva);background:#fff}
+  .errore{color:#b3412a;font-size:14px}
+  .messaggio{background:var(--crema);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;line-height:1.55}
+  .nota-demo{margin-top:14px;font-size:13px;color:var(--tenue);background:#fff3e6;border-radius:10px;padding:10px 12px}
+  .azioni-f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
+  .link{background:none;border:0;font:700 14px var(--titoli);color:var(--oliva);cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:0}
+</style>
+</head>
+<body>
+<div class="demo"><span class="lungo">Bozza privata · prezzi e prenotazione d'esempio</span><span class="corto">Bozza</span></div>
+
+<!-- Logo: una pizza vista dall'alto, piccola -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="logo-pizza" viewBox="0 0 40 40">
+    <circle cx="20" cy="20" r="18" fill="none" stroke="#E4471B" stroke-width="3"/>
+    <circle cx="20" cy="20" r="11" fill="#E4471B"/>
+    <path d="M20 9v22M9 20h22M12.2 12.2l15.6 15.6M27.8 12.2L12.2 27.8" stroke="#F1EEE4" stroke-width="1.6"/>
+    <circle cx="20" cy="20" r="3" fill="#F1EEE4"/>
+  </symbol>
+</svg>
+
+<header>
+  <div class="contenuto barra">
+    <a class="logo" href="#"><svg width="40" height="40"><use href="#logo-pizza"/></svg>DUE MADONNE</a>
+    <nav><a href="#menu">Menu</a><a href="#menu" data-sezione="pesce">Pesce</a><a href="#orari">Orari</a><a href="#dove">Dove siamo</a></nav>
+    <button class="btn pieno" data-prenota>Prenota un tavolo</button>
+  </div>
+</header>
+
+<!-- ============ PRIMA SCHERMATA ============ -->
+<section class="hero">
+  <div class="contenuto">
+    <div class="testo">
+      <div class="etichetta">Pizzeria e cucina di mare · Sassuolo</div>
+      <h1>Pizza leggera e pesce come si deve</h1>
+      <p>Il forno acceso e il pesce fresco, da tanti anni sulla Radici in Piano. Si mangia qui, si porta a casa, e c'è sempre parcheggio.</p>
+      <div class="azioni">
+        <button class="btn chiaro" data-prenota>Prenota un tavolo</button>
+        <a class="tel" href="#" data-chiama>📞 Chiama</a>
+      </div>
+      <div class="stato" id="stato"><i></i><span>Aperto ora</span><em></em></div>
+    </div>
+  </div>
+
+  <div class="voto">
+    <b>4,4<span>★</span></b>
+    <small>su Google · quasi 3.000 recensioni</small>
+  </div>
+
+  <!-- La pizza: foto vera vista dall'alto, ritagliata a cerchio -->
+  <div class="pizza" aria-hidden="true">
+    <div class="tondo"><img src="pizza.jpg" alt="" width="1200" height="1200"></div>
+  </div>
+
+  <div class="piatto-top">
+    <small>Il più citato nelle recensioni</small>
+    <h3>Fritto di paranza</h3>
+    <p>Alici, calamari, gamberi e verdure, fritti leggeri e croccanti.</p>
+    <div class="piede"><span class="prezzo">€ 16</span><a href="#menu" data-sezione="pesce">Vedi il pesce</a></div>
+  </div>
+</section>
+
+<!-- ============ TRE COSE DA SAPERE ============ -->
+<section class="fascia">
+  <div class="contenuto">
+    <div><i>1</i><div><b>N. 1 a Sassuolo</b><span>tra i ristoranti italiani, su Restaurant Guru</span></div></div>
+    <div><i>P</i><div><b>Parcheggio gratuito</b><span>davanti al locale</span></div></div>
+    <div><i>↗</i><div><b>Anche d'asporto</b><span>ordini al telefono, ritiri caldo</span></div></div>
+  </div>
+</section>
+
+<!-- ============ MENU ============ -->
+<section class="menu" id="menu">
+  <div class="contenuto">
+    <div class="etichetta">Il menu</div>
+    <h2>Dal forno e dal mare</h2>
+    <p class="sotto">Prezzi aggiornati, senza scaricare nessun PDF.</p>
+    <div class="schede" id="schede"></div>
+    <div class="lista" id="lista"></div>
+    <p class="nota-menu">Bozza: piatti e prezzi sono d'esempio, da sostituire con il menu vero. Per allergie e senza glutine chiedi in sala.</p>
+  </div>
+</section>
+
+<!-- ============ ORARI E DOVE SIAMO ============ -->
+<section class="orari" id="orari">
+  <div class="contenuto griglia">
+    <div>
+      <div class="etichetta">Orari</div>
+      <h2>Quando siamo aperti</h2>
+      <div class="tabella" id="tabella-orari"></div>
+    </div>
+    <div class="dove" id="dove">
+      <div class="etichetta">Dove siamo</div>
+      <h2 style="font:800 clamp(32px,4vw,46px)/1.1 var(--titoli);margin:6px 0 8px">Sulla Radici in Piano</h2>
+      <p>Via Radici in Piano 48, Sassuolo (MO).</p>
+      <div class="righe">
+        <div><i>🅿️</i>Parcheggio gratuito, ampio</div>
+        <div><i>♿</i>Accessibile in sedia a rotelle</div>
+        <div><i>🌿</i>Tavoli anche all'aperto</div>
+      </div>
+      <p style="margin-top:18px"><a class="btn chiaro" href="#">Apri in Maps</a></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="contenuto griglia">
+    <div class="logo"><svg width="34" height="34"><use href="#logo-pizza"/></svg>DUE MADONNE</div>
+    <div>Via Radici in Piano 48 · Sassuolo (MO)</div>
+    <div>Chiuso martedì e mercoledì</div>
+  </div>
+</footer>
+
+<button class="btn pieno chiama-fisso" data-chiama>📞 Chiama</button>
+
+<dialog id="finestra"><div class="finestra" id="corpo"></div></dialog>
+
+<script>
+  /* ---------- Orari d'esempio (da verificare con il locale) ---------- */
+  const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+  const CHIUSO = [2,3];                                  // martedì e mercoledì
+  const TURNI = [['12:00','15:00'],['18:30','24:00']];
+  const minuti = s => { const [h,m] = s.split(':').map(Number); return h*60+m; };
+
+  function statoOra(){
+    const ora = new Date(), g = ora.getDay(), m = ora.getHours()*60 + ora.getMinutes();
+    const el = document.getElementById('stato');
+    if(!CHIUSO.includes(g)){
+      for(const [a,c] of TURNI){
+        if(m >= minuti(a) && m < minuti(c)){ el.querySelector('em').textContent = ' · fino alle ' + (c==='24:00'?'24':c); return; }
+        if(m < minuti(a)){ el.classList.add('chiuso'); el.querySelector('span').textContent='Chiuso ora'; el.querySelector('em').textContent=' · apre alle '+a; return; }
+      }
+    }
+    // cerca il prossimo giorno aperto
+    let d = 1; while(CHIUSO.includes((g+d)%7)) d++;
+    el.classList.add('chiuso'); el.querySelector('span').textContent='Chiuso ora';
+    el.querySelector('em').textContent = ' · apre ' + (d===1?'domani':GIORNI[(g+d)%7].toLowerCase()) + ' alle 12';
+  }
+  statoOra();
+
+  const oggi = new Date().getDay();
+  document.getElementById('tabella-orari').innerHTML = [1,2,3,4,5,6,0].map(g => {
+    const cl = (g===oggi?'oggi ':'') + (CHIUSO.includes(g)?'chiuso':'');
+    const t = CHIUSO.includes(g) ? 'Chiuso' : '12–15 · 18:30–24';
+    return `<div class="${cl}"><span>${GIORNI[g]}${g===oggi?' · oggi':''}</span><span>${t}</span></div>`;
+  }).join('');
+
+  /* ---------- Menu d'esempio ---------- */
+  const MENU = {
+    pizze: [
+      ['Margherita','pomodoro, fior di latte, basilico',7],
+      ['Diavola','pomodoro, fior di latte, salame piccante',8.5],
+      ['Bufala e pomodorini','mozzarella di bufala, pomodorini, basilico',10],
+      ['Frutti di mare','pomodoro, cozze, vongole, gamberi',12,true],
+      ['Capricciosa','prosciutto cotto, funghi, carciofi, olive',9.5],
+      ['Ortolana','verdure grigliate, fior di latte',9]
+    ],
+    pesce: [
+      ['Fritto di paranza','alici, calamari, gamberi, verdure',16,true],
+      ['Sogliola alla mugnaia','burro, limone, prezzemolo',18,true],
+      ['Grigliata mista','pesce del giorno alla griglia',22],
+      ['Antipasto di mare','crudo e cotto, secondo il mercato',15]
+    ],
+    primi: [
+      ['Scialatielli allo scoglio','cozze, vongole, gamberi, pomodorino',15,true],
+      ['Tortellini in brodo','come si fanno in Emilia',12],
+      ['Spaghetti alle vongole','vongole veraci, aglio, prezzemolo',14],
+      ['Tagliatelle al ragù','ragù bianco o rosso',11]
+    ],
+    dolci: [
+      ['Tiramisù','fatto da noi',6],
+      ['Panna cotta','con frutti di bosco o caramello',5],
+      ['Sorbetto al pistacchio','citato in tante recensioni',5,true]
+    ]
+  };
+  const NOMI = {pizze:'Pizze', pesce:'Pesce', primi:'Primi', dolci:'Dolci'};
+  const euro = n => '€ ' + (Number.isInteger(n) ? n : n.toFixed(2).replace('.',','));
+  let sezione = 'pizze';
+  function disegnaMenu(){
+    document.getElementById('schede').innerHTML = Object.keys(MENU).map(k =>
+      `<button class="${k===sezione?'on':''}" data-sez="${k}">${NOMI[k]}</button>`).join('');
+    document.getElementById('lista').innerHTML = MENU[sezione].map(([n,d,p,amato]) =>
+      `<div class="voce"><div><b>${n}</b>${amato?'<span class="amato">★ amato</span>':''}<small>${d}</small></div><span class="p">${euro(p)}</span></div>`).join('');
+  }
+  disegnaMenu();
+  document.getElementById('schede').addEventListener('click', e => {
+    const b = e.target.closest('[data-sez]'); if(!b) return; sezione = b.dataset.sez; disegnaMenu();
+  });
+  document.querySelectorAll('[data-sezione]').forEach(a => a.addEventListener('click', () => { sezione = a.dataset.sezione; disegnaMenu(); }));
+
+  /* ---------- Prenotazione e chiamata finte ---------- */
+  const finestra = document.getElementById('finestra'), corpo = document.getElementById('corpo');
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const iso = d => d.toISOString().slice(0,10);
+  let dati = null;
+
+  function prossimoAperto(){ const d = new Date(); while(CHIUSO.includes(d.getDay())) d.setDate(d.getDate()+1); return d; }
+
+  function modulo(){
+    corpo.innerHTML = `
+      <div class="testa"><div><h3>Prenota un tavolo</h3><div class="riassunto">Ti richiamiamo per confermare</div></div><button class="chiudi" aria-label="Chiudi">×</button></div>
+      <form class="modulo" id="modulo" novalidate>
+        <div class="riga"><label>Giorno<input type="date" id="giorno" min="${iso(new Date())}" value="${iso(prossimoAperto())}"></label>
+          <label>Ora<select id="ora">${['12:30','13:00','13:30','19:30','20:00','20:30','21:00','21:30'].map(o=>`<option ${o==='20:30'?'selected':''}>${o}</option>`).join('')}</select></label></div>
+        <label>Persone<select id="persone">${[1,2,3,4,5,6,7,8].map(n=>`<option ${n===2?'selected':''}>${n}</option>`).join('')}<option>più di 8</option></select></label>
+        <div class="riga"><label>Nome<input id="nome" autocomplete="off"></label><label>Telefono<input id="telefono" type="tel" autocomplete="off"></label></div>
+        <label>Note (facoltativo)<textarea id="note" rows="2" placeholder="Seggiolone, tavolo fuori, senza glutine…"></textarea></label>
+        <div class="errore" id="errore"></div>
+        <div class="azioni-f"><span></span><button class="btn pieno">Vedi la richiesta</button></div>
+      </form>`;
+    if(dati) for(const k in dati) document.getElementById(k).value = dati[k];
+  }
+  function anteprima(){
+    const g = new Date(dati.giorno+'T00:00');
+    if(CHIUSO.includes(g.getDay())){ modulo(); document.getElementById('errore').textContent = 'Il ' + GIORNI[g.getDay()].toLowerCase() + ' siamo chiusi: scegli un altro giorno.'; return; }
+    const testo =
+`Richiesta di prenotazione · Due Madonne
+${GIORNI[g.getDay()]} ${g.toLocaleDateString('it-IT',{day:'numeric',month:'long'})}, ore ${dati.ora}
+${dati.persone} ${dati.persone==='1'?'persona':'persone'}
+${dati.nome} · ${dati.telefono}${dati.note?'\n\n'+dati.note:''}`;
+    corpo.innerHTML = `
+      <div class="testa"><div><h3>Ecco la richiesta</h3><div class="riassunto">Così arriverebbe al ristorante</div></div><button class="chiudi" aria-label="Chiudi">×</button></div>
+      <div class="messaggio">${esc(testo)}</div>
+      <p class="nota-demo"><b>Bozza:</b> la richiesta non parte e niente viene salvato. Nel sito vero arriverebbe al locale (su WhatsApp o per email), che richiama per confermare.</p>
+      <div class="azioni-f"><button class="link" data-modifica>← Modifica</button><button class="btn pieno" data-fine>Ho capito</button></div>`;
+  }
+  function chiama(){
+    corpo.innerHTML = `
+      <div class="testa"><div><h3>Chiama il ristorante</h3><div class="riassunto">Dal telefono partirebbe la chiamata</div></div><button class="chiudi" aria-label="Chiudi">×</button></div>
+      <p class="nota-demo"><b>Bozza:</b> nel sito vero questo bottone chiama direttamente il numero del locale con un tocco.</p>
+      <div class="azioni-f"><span></span><button class="btn pieno" data-fine>Ho capito</button></div>`;
+  }
+  const apri = () => { if(!finestra.open) finestra.showModal(); };
+  document.querySelectorAll('[data-prenota]').forEach(b => b.addEventListener('click', () => { modulo(); apri(); }));
+  document.querySelectorAll('[data-chiama]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); chiama(); apri(); }));
+  corpo.addEventListener('click', e => {
+    if(e.target.closest('.chiudi') || e.target.closest('[data-fine]')) finestra.close();
+    if(e.target.closest('[data-modifica]')) modulo();
+  });
+  corpo.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = id => document.getElementById(id).value.trim();
+    const d = {giorno:v('giorno'), ora:v('ora'), persone:v('persone'), nome:v('nome'), telefono:v('telefono'), note:v('note')};
+    if(!d.giorno){ document.getElementById('errore').textContent = 'Scegli il giorno.'; return; }
+    if(!d.nome || !/^[+\d][\d\s]{5,}$/.test(d.telefono)){ document.getElementById('errore').textContent = 'Scrivi nome e un numero di telefono.'; return; }
+    dati = d; anteprima();
+  });
+  finestra.addEventListener('click', e => { if(e.target === finestra) finestra.close(); });
+</script>
+</body>
+</html>
